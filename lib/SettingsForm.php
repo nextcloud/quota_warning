@@ -39,8 +39,7 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 				],
 				[
 					'id' => 'info_email',
-					'title' => '',
-					'label' => $this->l->t('Send an email'),
+					'title' => $this->l->t('Send an email'),
 					'type' => DeclarativeSettingsTypes::CHECKBOX,
 					'default' => false,
 				],
@@ -52,8 +51,7 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 				],
 				[
 					'id' => 'warning_email',
-					'title' => '',
-					'label' => $this->l->t('Send an email'),
+					'title' => $this->l->t('Send an email'),
 					'type' => DeclarativeSettingsTypes::CHECKBOX,
 					'default' => false,
 				],
@@ -65,8 +63,7 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 				],
 				[
 					'id' => 'alert_email',
-					'title' => '',
-					'label' => $this->l->t('Send an email'),
+					'title' => $this->l->t('Send an email'),
 					'type' => DeclarativeSettingsTypes::CHECKBOX,
 					'default' => false,
 				],
@@ -79,8 +76,7 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 				],
 				[
 					'id' => 'ignore_free_disk_space',
-					'title' => '',
-					'label' => $this->l->t('Only compare usage against the quota'),
+					'title' => $this->l->t('Only compare usage against the quota'),
 					'description' => $this->l->t('When disabled, users are also warned when the free disk space of the server runs low.'),
 					'type' => DeclarativeSettingsTypes::CHECKBOX,
 					'default' => true,
