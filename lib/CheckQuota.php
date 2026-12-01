@@ -96,7 +96,11 @@ class CheckQuota {
 			return 0.0;
 		}
 
-		// Compare the usage against the configured quota
+		if (!$this->appConfig->getAppValueBool('ignore_free_disk_space', true)) {
+			// Relative usage is capped by the free disk space
+			return $storage['relative'];
+		}
+
 		return round($storage['used'] / $storage['quota'] * 10000) / 100.0;
 	}
 

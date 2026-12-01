@@ -302,37 +302,51 @@ class CheckQuotaTest extends \Test\TestCase {
 		return [
 			'unlimited quota' => [
 				['quota' => FileInfo::SPACE_UNLIMITED, 'used' => 123 * 1024 ** 2, 'relative' => 12.3],
+				true,
 				0.0,
 			],
 			'quota below 5 MB' => [
 				['quota' => 1024 ** 2, 'used' => 512 * 1024, 'relative' => 50.0],
+				true,
 				0.0,
 			],
 			'normal usage' => [
 				['quota' => 100 * 1024 ** 2, 'used' => 87 * 1024 ** 2, 'relative' => 87.0],
+				true,
 				87.0,
 			],
 			// Server reports 100% for all users when the disk is full,
 			// because the total space is capped by the free space
 			'full disk but barely used quota' => [
 				['quota' => 10 * 1024 ** 3, 'used' => 100 * 1024 ** 2, 'relative' => 100.0],
+				true,
 				0.98,
+			],
+			'full disk but barely used quota, free disk space not ignored' => [
+				['quota' => 10 * 1024 ** 3, 'used' => 100 * 1024 ** 2, 'relative' => 100.0],
+				false,
+				100.0,
 			],
 			'over quota' => [
 				['quota' => 1024 ** 3, 'used' => 1280 * 1024 ** 2, 'relative' => 100.0],
+				true,
 				125.0,
 			],
 		];
 	}
 
 	#[DataProvider(methodName: 'dataGetRelativeQuotaUsage')]
-	public function testGetRelativeQuotaUsage(array $storageInfo, float $expected): void {
+	public function testGetRelativeQuotaUsage(array $storageInfo, bool $ignoreFreeDiskSpace, float $expected): void {
 		$checkQuota = $this->getCheckQuota(['getStorageInfo']);
 
 		$checkQuota->expects($this->once())
 			->method('getStorageInfo')
 			->with('user')
 			->willReturn($storageInfo);
+
+		$this->appConfig->method('getAppValueBool')
+			->with('ignore_free_disk_space', true)
+			->willReturn($ignoreFreeDiskSpace);
 
 		$this->assertSame($expected, $checkQuota->getRelativeQuotaUsage('user'));
 	}

@@ -78,6 +78,14 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 					'default' => 95,
 				],
 				[
+					'id' => 'ignore_free_disk_space',
+					'title' => '',
+					'label' => $this->l->t('Only compare usage against the quota'),
+					'description' => $this->l->t('When disabled, users are also warned when the free disk space of the server runs low.'),
+					'type' => DeclarativeSettingsTypes::CHECKBOX,
+					'default' => true,
+				],
+				[
 					'id' => 'plan_management_url',
 					'title' => $this->l->t('Link to quota management'),
 					'type' => DeclarativeSettingsTypes::URL,
@@ -109,6 +117,9 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 		], true)) {
 			return $this->appConfig->getAppValueBool($fieldId);
 		}
+		if ($fieldId === 'ignore_free_disk_space') {
+			return $this->appConfig->getAppValueBool($fieldId, true);
+		}
 		if ($fieldId === 'plan_management_url') {
 			return $this->appConfig->getAppValueString($fieldId);
 		}
@@ -130,6 +141,7 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 			'info_email',
 			'warning_email',
 			'alert_email',
+			'ignore_free_disk_space',
 		], true)) {
 			$this->appConfig->setAppValueBool($fieldId, (bool)$value);
 		} elseif ($fieldId === 'plan_management_url') {
