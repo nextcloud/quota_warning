@@ -39,8 +39,7 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 				],
 				[
 					'id' => 'info_email',
-					'title' => '',
-					'label' => $this->l->t('Send an email'),
+					'title' => $this->l->t('Send an email'),
 					'type' => DeclarativeSettingsTypes::CHECKBOX,
 					'default' => false,
 				],
@@ -52,8 +51,7 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 				],
 				[
 					'id' => 'warning_email',
-					'title' => '',
-					'label' => $this->l->t('Send an email'),
+					'title' => $this->l->t('Send an email'),
 					'type' => DeclarativeSettingsTypes::CHECKBOX,
 					'default' => false,
 				],
@@ -65,8 +63,7 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 				],
 				[
 					'id' => 'alert_email',
-					'title' => '',
-					'label' => $this->l->t('Send an email'),
+					'title' => $this->l->t('Send an email'),
 					'type' => DeclarativeSettingsTypes::CHECKBOX,
 					'default' => false,
 				],
@@ -76,6 +73,13 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 					'description' => $this->l->t('Set to 0 if the user should only receive one notification.'),
 					'type' => DeclarativeSettingsTypes::NUMBER,
 					'default' => 95,
+				],
+				[
+					'id' => 'ignore_free_disk_space',
+					'title' => $this->l->t('Only compare usage against the quota'),
+					'description' => $this->l->t('When disabled, users are also warned when the free disk space of the server runs low.'),
+					'type' => DeclarativeSettingsTypes::CHECKBOX,
+					'default' => true,
 				],
 				[
 					'id' => 'plan_management_url',
@@ -109,6 +113,9 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 		], true)) {
 			return $this->appConfig->getAppValueBool($fieldId);
 		}
+		if ($fieldId === 'ignore_free_disk_space') {
+			return $this->appConfig->getAppValueBool($fieldId, true);
+		}
 		if ($fieldId === 'plan_management_url') {
 			return $this->appConfig->getAppValueString($fieldId);
 		}
@@ -130,6 +137,7 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 			'info_email',
 			'warning_email',
 			'alert_email',
+			'ignore_free_disk_space',
 		], true)) {
 			$this->appConfig->setAppValueBool($fieldId, (bool)$value);
 		} elseif ($fieldId === 'plan_management_url') {
