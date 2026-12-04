@@ -14,6 +14,8 @@ OC.L10N.register(
     "Final notification" : "Posledné upozornenie",
     "Resend notifications after … days" : "Znova odoslať oznámenia po … dňoch",
     "Set to 0 if the user should only receive one notification." : "Nastavte na 0 ak má používateľ dostávať len jeden oznam.",
+    "Only compare usage against the quota" : "Porovnávať využitie iba s kvótou",
+    "When disabled, users are also warned when the free disk space of the server runs low." : "Ak je táto možnosť vypnutá, používatelia sú upozornení aj vtedy, keď sa voľné miesto na disku servera míňa.",
     "Link to quota management" : "Odkaz pre správu kvóty",
     "This app sends notifications to users when they reached 85, 90 and 95% of their quota." : "Táto aplikácia odosiela používateľom upozornenia, keď dosiahnu 85, 90 a 95 % svojej kvóty.",
     "This app sends notifications to users when they reached 85, 90 and 95% of their quota (checked once a day).\nIn addition an email can be sent to the users. The three percentages can be changed in the admin settings.\nIt is also possible to have a link in the email and the notification for upsell options." : "Táto aplikácia odosiela používateľom upozornenia, keď dosiahnu 85, 90 a 95% svojej kvóty (kontroluje sa raz denne).\nOkrem toho je možné používateľom zaslať e-mail. Tieto tri hodnoty sa dajú zmeniť v nastaveniach správcu.\nDo e-mailu je možné vložiť odkaz a upozornenie na možnosť dokúpenia kapacity. "
