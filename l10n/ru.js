@@ -14,6 +14,8 @@ OC.L10N.register(
     "Final notification" : "Последнее уведомление",
     "Resend notifications after … days" : "Отправить уведомление повторно через … дней",
     "Set to 0 if the user should only receive one notification." : "Укажите 0 для отправки пользователю только одного уведомления.",
+    "Only compare usage against the quota" : "Сравнивать использование только с квотой",
+    "When disabled, users are also warned when the free disk space of the server runs low." : "Если параметр отключён, пользователи получают предупреждение и тогда, когда на диске сервера заканчивается свободное место.",
     "Link to quota management" : "Ссылка на управление квотой",
     "This app sends notifications to users when they reached 85, 90 and 95% of their quota." : "Это приложение отправляет уведомления пользователям, когда они достигли 85, 90 и 95 % своей дисковой квоты.",
     "This app sends notifications to users when they reached 85, 90 and 95% of their quota (checked once a day).\nIn addition an email can be sent to the users. The three percentages can be changed in the admin settings.\nIt is also possible to have a link in the email and the notification for upsell options." : "Приложение отправляет пользователям уведомления, когда они достигают 85, 90 и 95 % своей квоты (проверка раз в день).\nКроме того, пользователю может быть отправлено письмо по электронной почте. Три пороговых значения в процентах можно изменить в параметрах администрирования.\nТакже в письмо и уведомление можно добавить ссылку, например, на варианты расширения квоты."

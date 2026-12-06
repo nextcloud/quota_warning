@@ -1,8 +1,8 @@
 OC.L10N.register(
     "quota_warning",
     {
-    "Nearing your storage quota" : "Je nadert je opslaglimiet",
-    "You are using more than %d%% of your storage quota. Try to free up some space by deleting old files you don't need anymore." : "Je gebruikt meer dan %d%% van je opslagruimte. Probeer ruimte vrij te maken door oude bestanden die je niet meer gebruikt te verwijderen.",
+    "Nearing your storage quota" : "Je nadert je opslagquotum",
+    "You are using more than %d%% of your storage quota. Try to free up some space by deleting old files you don't need anymore." : "Je gebruikt meer dan %d%% van je opslagquotum. Probeer ruimte vrij te maken door oude bestanden die je niet meer gebruikt te verwijderen.",
     "Or click the following button for options to change your data plan." : "Of klik op de onderstaande knop om je dataplan te wijzigen.",
     "Or click the following link for options to change your data plan." : "Of klik op de onderstaande link voor opties om je dataplan te wijzigen.",
     "Data plan options" : "Data plan opties",
