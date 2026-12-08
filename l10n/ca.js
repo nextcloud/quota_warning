@@ -14,6 +14,8 @@ OC.L10N.register(
     "Final notification" : "Notificació final",
     "Resend notifications after … days" : "Torna a enviar les notificacions després de … dies",
     "Set to 0 if the user should only receive one notification." : "Definiu 0 si l'usuari només ha de rebre una notificació.",
+    "Only compare usage against the quota" : "Compara l'ús només amb el límit d'emmagatzematge",
+    "When disabled, users are also warned when the free disk space of the server runs low." : "Si està inhabilitat, també s'avisa els usuaris quan queda poc espai lliure al disc del servidor.",
     "Link to quota management" : "Enllaç a l'administració de límits d'emmagatzematge",
     "This app sends notifications to users when they reached 85, 90 and 95% of their quota." : "Aquesta aplicació envia notificacions als usuaris quan assoleixen el 85%, el 90% i 95% del seu límit d'emmagatzematge.",
     "This app sends notifications to users when they reached 85, 90 and 95% of their quota (checked once a day).\nIn addition an email can be sent to the users. The three percentages can be changed in the admin settings.\nIt is also possible to have a link in the email and the notification for upsell options." : "Aquesta aplicació envia notificacions als usuaris quan assoleixen el 85%, el 90% i 95% del seu límit d'emmagatzematge (es comprova una vegada al dia).\nA més, es pot enviar un correu electrònic als usuaris. Els tres percentatges es poden canviar a la configuració de l'administrador.\nTambé es pot afegir un enllaç al correu electrònic i a la notificació per a indicar opcions d'ampliació del límit."

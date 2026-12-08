@@ -14,6 +14,8 @@ OC.L10N.register(
     "Final notification" : "Sista aviseringen",
     "Resend notifications after … days" : "Skicka aviseringar igen efter … dagar",
     "Set to 0 if the user should only receive one notification." : "Ange 0 om användaren bara ska få en avisering.",
+    "Only compare usage against the quota" : "Jämför endast användningen med kvoten.",
+    "When disabled, users are also warned when the free disk space of the server runs low." : "Om alternativet är inaktiverat varnas användarna även när det lediga diskutrymmet på servern börjar ta slut.",
     "Link to quota management" : "Länk till hantering av lagringsutrymme",
     "This app sends notifications to users when they reached 85, 90 and 95% of their quota." : "Appen skickar aviseringar till användare när de har nått 85, 90 och 95 % av sin lagringskvot.",
     "This app sends notifications to users when they reached 85, 90 and 95% of their quota (checked once a day).\nIn addition an email can be sent to the users. The three percentages can be changed in the admin settings.\nIt is also possible to have a link in the email and the notification for upsell options." : "Appen skickar aviseringar till användare när de har nått 85, 90 och 95 % av sin lagringskvot. Detta kontrolleras en gång per dag.\nDessutom kan användarna få ett e-postmeddelande. De tre procentsatserna kan ändras i administratörsinställningarna.\nE-postmeddelandet och aviseringen kan även innehålla en länk till alternativ för att utöka abonnemanget."
