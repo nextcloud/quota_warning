@@ -1,11 +1,11 @@
 { "translations": {
     "Nearing your storage quota" : "Du närmar dig lagringskvoten",
-    "You are using more than %d%% of your storage quota. Try to free up some space by deleting old files you don't need anymore." : "Du använder mer än %d%% av ditt lagringsutrymme. Försök att frigöra lite utrymme genom att radera gamla filer som du inte behöver längre.",
+    "You are using more than %d%% of your storage quota. Try to free up some space by deleting old files you don't need anymore." : "Du använder mer än %d%% av din lagringskvot. Försök frigöra utrymme genom att ta bort gamla filer som du inte längre behöver.",
     "Or click the following button for options to change your data plan." : "Du kan också klicka på knappen nedan för att se alternativ för att ändra dataabonnemanget.",
     "Or click the following link for options to change your data plan." : "Du kan också klicka på länken nedan för att se alternativ för att ändra dataabonnemanget.",
     "Data plan options" : "Alternativ för dataabonnemang",
     "Quota warning" : "Kvotvarning",
-    "You are using more than %d%% of your storage quota" : "Du använder mer än %d%% av ditt lagringsutrymme",
+    "You are using more than %d%% of your storage quota" : "Du använder mer än %d%% av din lagringskvot",
     "First notification" : "Första aviseringen",
     "Send an email" : "Skicka ett e-postmeddelande",
     "Second notification" : "Andra aviseringen",
