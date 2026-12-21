@@ -12,6 +12,8 @@
     "Final notification" : "التنبيه الأخير",
     "Resend notifications after … days" : "أعد إرسال التنبيه بعد ... يوماً",
     "Set to 0 if the user should only receive one notification." : "اختر 0 إذا كان المستخدم يرغب في أن يتلقّى تنبيهاً واحداً لا غير.",
+    "Only compare usage against the quota" : "مقارنة الاستخدام بالحصة فقط",
+    "When disabled, users are also warned when the free disk space of the server runs low." : "عند التعطيل، يُحذَّر المستخدمون أيضًا عندما تنخفض المساحة الحرة على قرص الخادم.",
     "Link to quota management" : "الرابط إلى إدارة الحصص",
     "This app sends notifications to users when they reached 85, 90 and 95% of their quota." : "يُرسل التطبيق تنبيهاتٍ للمستخدمين عندما يصلون إلى استهلاك 85 أو 90 أو 95% من حصصهم التخزينية.",
     "This app sends notifications to users when they reached 85, 90 and 95% of their quota (checked once a day).\nIn addition an email can be sent to the users. The three percentages can be changed in the admin settings.\nIt is also possible to have a link in the email and the notification for upsell options." : "يُرسل هذا التطبيق تنبيهات إلى المستخدمين عندما يستهلكون 85 أو 90 أو 95% من حصصهم التخزينية (عملية التحقّق تتم مرةُ واحدة في اليوم). و يٌمكن إرسال إيميل  "
