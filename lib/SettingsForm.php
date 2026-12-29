@@ -103,6 +103,13 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 					'default' => true,
 				],
 				[
+					'id' => 'quota_cap',
+					'title' => $this->l->t('Treat larger quotas as … GB'),
+					'description' => $this->l->t('The percentages are applied to this size for accounts with a larger quota, so they are notified based on their free space. For example with 10 GB and a notification at 85%%, these accounts are notified when less than 1.5 GB are free. Set to 0 to always use the full quota.'),
+					'type' => DeclarativeSettingsTypes::NUMBER,
+					'default' => 0,
+				],
+				[
 					'id' => 'admin_groups',
 					'title' => $this->l->t('User support groups'),
 					'type' => DeclarativeSettingsTypes::MULTI_SELECT,
@@ -145,6 +152,9 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 		], true)) {
 			return $this->appConfig->getAppValueBool($fieldId);
 		}
+		if ($fieldId === 'quota_cap') {
+			return $this->appConfig->getAppValueInt($fieldId);
+		}
 		if ($fieldId === 'ignore_free_disk_space') {
 			return $this->appConfig->getAppValueBool($fieldId, true);
 		}
@@ -164,8 +174,9 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 			'warning_percentage',
 			'alert_percentage',
 			'repeat_warning',
+			'quota_cap',
 		], true)) {
-			if ($value >= 0 && ($value <= 100 || $fieldId === 'repeat_warning')) {
+			if ($value >= 0 && ($value <= 100 || !str_ends_with($fieldId, '_percentage'))) {
 				$this->appConfig->setAppValueInt($fieldId, (int)$value);
 			}
 		} elseif (in_array($fieldId, [

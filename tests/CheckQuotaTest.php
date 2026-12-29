@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OCA\QuotaWarning\Tests;
 
+use OCA\QuotaWarning\AppInfo\Application;
 use OCA\QuotaWarning\CheckQuota;
 use OCA\QuotaWarning\Job\User;
 use OCP\AppFramework\Services\IAppConfig;
@@ -251,7 +252,7 @@ class CheckQuotaTest extends \Test\TestCase {
 		$adminNotification = $this->getNotificationMock();
 		$adminNotification->expects($this->once())
 			->method('setSubject')
-			->with('admin', ['usage' => 97.0]);
+			->with('admin', ['usage' => 97.0, 'level' => 97.0]);
 		$notified = [];
 		$adminNotification->method('setUser')
 			->willReturnCallback(static function (string $uid) use (&$notified, $adminNotification) {
@@ -463,6 +464,112 @@ class CheckQuotaTest extends \Test\TestCase {
 			->willReturn($ignoreFreeDiskSpace);
 
 		$this->assertSame($expected, $checkQuota->getRelativeQuotaUsage('user'));
+	}
+
+	public static function dataGetRelativeQuotaUsageWithCap(): array {
+		$gb = 1024.0 ** 3;
+		return [
+			'quota below the cap' => [
+				['quota' => 2.0 * $gb, 'used' => 1.7 * $gb, 'free' => 0.3 * $gb, 'relative' => 85.0],
+				true, true, 85.0,
+			],
+			'plenty of free space' => [
+				['quota' => 400.0 * $gb, 'used' => 320.0 * $gb, 'free' => 80.0 * $gb, 'relative' => 80.0],
+				true, true, 0.0,
+			],
+			'1.5 GB free' => [
+				['quota' => 400.0 * $gb, 'used' => 398.5 * $gb, 'free' => 1.5 * $gb, 'relative' => 99.63],
+				true, true, 85.0,
+			],
+			'1.5 GB free, without the cap' => [
+				['quota' => 400.0 * $gb, 'used' => 398.5 * $gb, 'free' => 1.5 * $gb, 'relative' => 99.63],
+				true, false, 99.63,
+			],
+			'over quota' => [
+				['quota' => 400.0 * $gb, 'used' => 401.0 * $gb, 'free' => 0, 'relative' => 100.0],
+				true, true, 110.0,
+			],
+			'disk has less free space than the quota' => [
+				['quota' => 400.0 * $gb, 'used' => 100.0 * $gb, 'free' => 0.5 * $gb, 'relative' => 99.5],
+				false, true, 95.0,
+			],
+		];
+	}
+
+	#[DataProvider('dataGetRelativeQuotaUsageWithCap')]
+	public function testGetRelativeQuotaUsageWithCap(array $storageInfo, bool $ignoreFreeDiskSpace, bool $applyCap, float $expected): void {
+		$checkQuota = $this->getCheckQuota(['getStorageInfo']);
+
+		$checkQuota->method('getStorageInfo')
+			->willReturn($storageInfo);
+
+		$this->appConfig->method('getAppValueBool')
+			->with('ignore_free_disk_space', true)
+			->willReturn($ignoreFreeDiskSpace);
+		$this->appConfig->method('getAppValueInt')
+			->with('quota_cap')
+			->willReturn(10);
+
+		$this->assertSame($expected, $checkQuota->getRelativeQuotaUsage('user', $applyCap));
+	}
+
+	public function testCheckShowsActualUsageWithCap(): void {
+		$checkQuota = $this->getCheckQuota();
+
+		$this->userManager->method('userExists')
+			->willReturn(true);
+		$checkQuota->method('getRelativeQuotaUsage')
+			->willReturnMap([
+				['user', true, 86.0],
+				['user', false, 99.6],
+			]);
+
+		$this->appConfig->method('getAppValueInt')
+			->willReturnMap([
+				['alert_percentage', 95, 95],
+				['warning_percentage', 90, 90],
+				['info_percentage', 85, 85],
+				['quota_cap', 0, 10],
+			]);
+		$this->appConfig->method('getAppValueBool')
+			->willReturnMap([
+				['info_email', false, false],
+				['info_admin', false, true],
+			]);
+		$this->appConfig->method('getAppValueArray')
+			->willReturn(['admin']);
+		$this->userConfig->method('getValueString')
+			->willReturn('');
+
+		$admin = $this->createMock(IUser::class);
+		$admin->method('getUID')->willReturn('admin1');
+		$group = $this->createMock(IGroup::class);
+		$group->method('getUsers')->willReturn([$admin]);
+		$this->groupManager->method('get')
+			->willReturn($group);
+
+		$userNotification = $this->getNotificationMock();
+		$userNotification->expects($this->once())
+			->method('setSubject')
+			->with(Application::APP_ID, ['usage' => 99.6]);
+		$adminNotification = $this->getNotificationMock();
+		$adminNotification->expects($this->once())
+			->method('setSubject')
+			->with('admin', ['usage' => 99.6, 'level' => 86.0]);
+
+		$this->notificationManager->method('createNotification')
+			->willReturnOnConsecutiveCalls(
+				$this->getNotificationMock(),
+				$userNotification,
+				$adminNotification,
+			);
+
+		// Only the info level is reached, although the actual usage is above the alert level
+		$this->userConfig->expects($this->once())
+			->method('setValueString')
+			->with('user', Application::APP_ID, 'warning-info');
+
+		$checkQuota->check('user');
 	}
 
 	public function testGetRelativeQuotaUsageWithoutStorage(): void {

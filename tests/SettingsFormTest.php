@@ -58,6 +58,24 @@ class SettingsFormTest extends \Test\TestCase {
 		$this->form->setValue('admin_groups', $value, $this->createMock(IUser::class));
 	}
 
+	public static function dataSetNumber(): array {
+		return [
+			['quota_cap', 500, true],
+			['quota_cap', -1, false],
+			['info_percentage', 85, true],
+			['info_percentage', 101, false],
+		];
+	}
+
+	#[DataProvider('dataSetNumber')]
+	public function testSetNumber(string $fieldId, int $value, bool $stored): void {
+		$this->appConfig->expects($stored ? $this->once() : $this->never())
+			->method('setAppValueInt')
+			->with($fieldId, $value);
+
+		$this->form->setValue($fieldId, $value, $this->createMock(IUser::class));
+	}
+
 	public function testGetAdminGroupsDefaultsToAdmins(): void {
 		$this->appConfig->method('getAppValueArray')
 			->willReturnArgument(1);

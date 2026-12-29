@@ -87,8 +87,9 @@ class Notifier implements INotifier {
 			throw new AlreadyProcessedException();
 		}
 
-		$usage = (float)$notification->getSubjectParameters()['usage'];
-		$notification->setIcon($this->getIcon($usage));
+		$parameters = $notification->getSubjectParameters();
+		$usage = (float)$parameters['usage'];
+		$notification->setIcon($this->getIcon((float)($parameters['level'] ?? $usage)));
 
 		$l = $this->l10nFactory->get(Application::APP_ID, $languageCode);
 		$notification->setRichSubject(
