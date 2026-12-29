@@ -18,7 +18,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\User\Events\UserLoggedInEvent;
 
 class Application extends App implements IBootstrap {
-	public const APP_ID = 'quota_warning';
+	public const string APP_ID = 'quota_warning';
 
 	public function __construct() {
 		parent::__construct(self::APP_ID);
