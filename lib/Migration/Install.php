@@ -36,7 +36,7 @@ class Install implements IRepairStep {
 		}
 
 		$output->startProgress();
-		$this->userManager->callForSeenUsers(function (IUser $user) use ($output) {
+		$this->userManager->callForSeenUsers(function (IUser $user) use ($output): void {
 			$this->jobList->add(
 				User::class,
 				['uid' => $user->getUID()]

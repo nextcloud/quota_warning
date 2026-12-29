@@ -13,9 +13,10 @@ use OCA\QuotaWarning\CheckQuota;
 use OCA\QuotaWarning\Job\User;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\BackgroundJob\IJobList;
+use OCP\Config\IUserConfig;
 use OCP\Files\FileInfo;
+use OCP\Files\ISetupManager;
 use OCP\Files\NotFoundException;
-use OCP\IConfig;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -32,7 +33,8 @@ use Psr\Log\LoggerInterface;
 
 class CheckQuotaTest extends \Test\TestCase {
 	protected IAppConfig&MockObject $appConfig;
-	protected IConfig&MockObject $config;
+	protected IUserConfig&MockObject $userConfig;
+	protected ISetupManager&MockObject $setupManager;
 	protected LoggerInterface&MockObject $logger;
 	protected IMailer&MockObject $mailer;
 	protected IFactory&MockObject $l10nFactory;
@@ -45,7 +47,8 @@ class CheckQuotaTest extends \Test\TestCase {
 		parent::setUp();
 
 		$this->appConfig = $this->createMock(IAppConfig::class);
-		$this->config = $this->createMock(IConfig::class);
+		$this->userConfig = $this->createMock(IUserConfig::class);
+		$this->setupManager = $this->createMock(ISetupManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->mailer = $this->createMock(IMailer::class);
 		$this->l10nFactory = $this->createMock(IFactory::class);
@@ -61,13 +64,14 @@ class CheckQuotaTest extends \Test\TestCase {
 		return $this->getMockBuilder(CheckQuota::class)
 			->setConstructorArgs([
 				$this->appConfig,
-				$this->config,
 				$this->logger,
 				$this->mailer,
 				$this->l10nFactory,
 				$this->userManager,
 				$this->jobList,
 				$this->notificationManager,
+				$this->userConfig,
+				$this->setupManager,
 			])
 			->onlyMethods($methods)
 			->getMock();
@@ -156,8 +160,8 @@ class CheckQuotaTest extends \Test\TestCase {
 		$this->appConfig->expects($this->any())
 			->method('getAppValueBool')
 			->willReturn(false);
-		$this->config->expects($this->any())
-			->method('getUserValue')
+		$this->userConfig->expects($this->any())
+			->method('getValueString')
 			->willReturn('');
 
 		$this->notificationManager->expects($this->exactly(2))
@@ -201,8 +205,8 @@ class CheckQuotaTest extends \Test\TestCase {
 		$this->appConfig->expects($this->any())
 			->method('getAppValueBool')
 			->willReturn(true);
-		$this->config->expects($this->any())
-			->method('getUserValue')
+		$this->userConfig->expects($this->any())
+			->method('getValueString')
 			->willReturn('');
 
 		// The notification is still issued, so it is cleared again
@@ -258,8 +262,8 @@ class CheckQuotaTest extends \Test\TestCase {
 		$this->appConfig->expects($this->any())
 			->method('getAppValueString')
 			->willReturn('');
-		$this->config->expects($this->any())
-			->method('getUserValue')
+		$this->userConfig->expects($this->any())
+			->method('getValueString')
 			->willReturn('');
 
 		$l = $this->createMock(IL10N::class);
@@ -335,7 +339,7 @@ class CheckQuotaTest extends \Test\TestCase {
 		];
 	}
 
-	#[DataProvider(methodName: 'dataGetRelativeQuotaUsage')]
+	#[DataProvider('dataGetRelativeQuotaUsage')]
 	public function testGetRelativeQuotaUsage(array $storageInfo, bool $ignoreFreeDiskSpace, float $expected): void {
 		$checkQuota = $this->getCheckQuota(['getStorageInfo']);
 
@@ -358,6 +362,30 @@ class CheckQuotaTest extends \Test\TestCase {
 			->method('getStorageInfo')
 			->with('user')
 			->willThrowException(new NotFoundException());
+
+		$this->assertSame(0.0, $checkQuota->getRelativeQuotaUsage('user'));
+	}
+
+	public function testShouldIssueWarningWithUnparsableLastWarning(): void {
+		$checkQuota = $this->getCheckQuota();
+
+		$this->appConfig->method('getAppValueInt')
+			->willReturnArgument(1);
+		$this->userConfig->method('getValueString')
+			->willReturn('not-a-date');
+
+		$this->assertTrue(self::invokePrivate($checkQuota, 'shouldIssueWarning', ['user', 'info']));
+	}
+
+	public function testGetRelativeQuotaUsageOfUnknownUser(): void {
+		$checkQuota = $this->getCheckQuota([]);
+
+		$this->userManager->expects($this->once())
+			->method('get')
+			->with('user')
+			->willReturn(null);
+		$this->setupManager->expects($this->never())
+			->method('setupForUser');
 
 		$this->assertSame(0.0, $checkQuota->getRelativeQuotaUsage('user'));
 	}

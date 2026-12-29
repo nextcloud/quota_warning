@@ -21,12 +21,13 @@ use Override;
  */
 class UserLoggedInListener implements IEventListener {
 	public function __construct(
-		private IJobList $jobList,
+		private readonly IJobList $jobList,
 	) {
 	}
 
 	#[Override]
 	public function handle(Event $event): void {
+		/** @psalm-suppress DocblockTypeContradiction The event dispatcher only promises an Event at runtime */
 		if (!$event instanceof UserLoggedInEvent) {
 			return;
 		}

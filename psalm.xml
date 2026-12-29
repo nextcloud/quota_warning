@@ -6,44 +6,49 @@
 <psalm
 	errorBaseline="tests/psalm-baseline.xml"
 	errorLevel="2"
+	findUnusedBaselineEntry="true"
 	findUnusedCode="false"
 	resolveFromConfigFile="true"
-	phpVersion="8.1"
+	phpVersion="8.3"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xmlns="https://getpsalm.org/schema/config"
 	xsi:schemaLocation="https://getpsalm.org/schema/config vendor-bin/psalm/vendor/vimeo/psalm/config.xsd"
 >
     <stubs>
        <file name="tests/stubs/testcase.stub" />
+       <file name="tests/stubs/oc_legacy.stub" />
     </stubs>
 	<projectFiles>
 		<directory name="lib" />
         <directory name="tests" />
 		<ignoreFiles>
 			<directory name="vendor" />
+			<directory name="vendor-bin" />
 			<file name="tests/bootstrap.php" />
 		</ignoreFiles>
 	</projectFiles>
 	<extraFiles>
-		<directory name="vendor" />
+		<directory name="vendor-bin/nextcloud-ocp" />
+		<directory name="vendor-bin/phpunit" />
 		<ignoreFiles>
-			<directory name="vendor/phpunit/php-code-coverage" />
+			<directory name="vendor-bin/phpunit/vendor/phpunit/php-code-coverage" />
 		</ignoreFiles>
 	</extraFiles>
     <issueHandlers>
+        <LessSpecificReturnStatement errorLevel="error" />
+        <LessSpecificReturnType errorLevel="error" />
+        <LessSpecificImplementedReturnType errorLevel="error" />
+        <MoreSpecificReturnType errorLevel="error" />
         <ClassMustBeFinal errorLevel="info" />
+        <PropertyNotSetInConstructor>
+          <errorLevel type="info">
+            <directory name="tests" />
+          </errorLevel>
+        </PropertyNotSetInConstructor>
         <MissingConstructor>
           <errorLevel type="info">
             <directory name="tests" />
           </errorLevel>
         </MissingConstructor>
-        <DeprecatedMethod>
-          <errorLevel type="info">
-			<!-- Remove when we depend on NC > 33 -->
-            <referencedMethod name="OCP\IConfig::getUserValue" />
-            <referencedMethod name="OCP\IConfig::setUserValue" />
-            <referencedMethod name="OCP\IConfig::deleteUserValue" />
-          </errorLevel>
-        </DeprecatedMethod>
     </issueHandlers>
 </psalm>

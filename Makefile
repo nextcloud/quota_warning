@@ -35,12 +35,14 @@ appstore: clean
 	--exclude=/.tx \
 	--exclude=/tests \
 	--exclude=/vendor \
+	--exclude=/vendor-bin \
 	--exclude=/.git \
 	--exclude=/.github \
 	--exclude=/l10n/l10n.pl \
 	--exclude=/CONTRIBUTING.md \
 	--exclude=/issue_template.md \
 	--exclude=/README.md \
+	--exclude=/rector.php \
 	--exclude=/.gitattributes \
 	--exclude=/.gitignore \
 	--exclude=/.php-cs-fixer.cache \

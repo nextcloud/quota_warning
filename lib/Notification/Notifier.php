@@ -20,10 +20,10 @@ use OCP\Notification\UnknownNotificationException;
 
 class Notifier implements INotifier {
 	public function __construct(
-		private CheckQuota $checkQuota,
-		private IAppConfig $appConfig,
-		private IFactory $l10nFactory,
-		private IURLGenerator $urlGenerator,
+		private readonly CheckQuota $checkQuota,
+		private readonly IAppConfig $appConfig,
+		private readonly IFactory $l10nFactory,
+		private readonly IURLGenerator $urlGenerator,
 	) {
 	}
 

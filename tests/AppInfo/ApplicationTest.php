@@ -47,7 +47,7 @@ class ApplicationTest extends TestCase {
 	/**
 	 * @param class-string $expected
 	 */
-	#[DataProvider(methodName: 'dataContainerQuery')]
+	#[DataProvider('dataContainerQuery')]
 	public function testContainerQuery(string $service, string $expected): void {
 		$this->assertInstanceOf($expected, Server::get($service));
 	}
