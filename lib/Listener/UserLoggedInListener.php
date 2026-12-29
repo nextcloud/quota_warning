@@ -27,6 +27,7 @@ class UserLoggedInListener implements IEventListener {
 
 	#[Override]
 	public function handle(Event $event): void {
+		/** @psalm-suppress DocblockTypeContradiction The event dispatcher only promises an Event at runtime */
 		if (!$event instanceof UserLoggedInEvent) {
 			return;
 		}

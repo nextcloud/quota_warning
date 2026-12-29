@@ -228,6 +228,9 @@ class CheckQuota {
 		}
 
 		$dateLastWarning = \DateTime::createFromFormat(\DateTimeInterface::ATOM, $lastWarning);
+		if ($dateLastWarning === false) {
+			return true;
+		}
 		$dateLastWarning->add(new \DateInterval('P' . $days . 'D'));
 		$now = new \DateTime();
 		return $dateLastWarning < $now;

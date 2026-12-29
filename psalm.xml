@@ -6,6 +6,7 @@
 <psalm
 	errorBaseline="tests/psalm-baseline.xml"
 	errorLevel="2"
+	findUnusedBaselineEntry="true"
 	findUnusedCode="false"
 	resolveFromConfigFile="true"
 	phpVersion="8.3"
@@ -15,6 +16,7 @@
 >
     <stubs>
        <file name="tests/stubs/testcase.stub" />
+       <file name="tests/stubs/oc_legacy.stub" />
     </stubs>
 	<projectFiles>
 		<directory name="lib" />
@@ -33,19 +35,20 @@
 		</ignoreFiles>
 	</extraFiles>
     <issueHandlers>
+        <LessSpecificReturnStatement errorLevel="error" />
+        <LessSpecificReturnType errorLevel="error" />
+        <LessSpecificImplementedReturnType errorLevel="error" />
+        <MoreSpecificReturnType errorLevel="error" />
         <ClassMustBeFinal errorLevel="info" />
+        <PropertyNotSetInConstructor>
+          <errorLevel type="info">
+            <directory name="tests" />
+          </errorLevel>
+        </PropertyNotSetInConstructor>
         <MissingConstructor>
           <errorLevel type="info">
             <directory name="tests" />
           </errorLevel>
         </MissingConstructor>
-        <DeprecatedMethod>
-          <errorLevel type="info">
-			<!-- Remove when we depend on NC > 33 -->
-            <referencedMethod name="OCP\IConfig::getUserValue" />
-            <referencedMethod name="OCP\IConfig::setUserValue" />
-            <referencedMethod name="OCP\IConfig::deleteUserValue" />
-          </errorLevel>
-        </DeprecatedMethod>
     </issueHandlers>
 </psalm>

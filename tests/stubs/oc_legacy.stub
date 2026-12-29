@@ -1,0 +1,22 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+class OC_Util {
+	public static function setupFS(?string $user = ''): bool {
+	}
+
+	public static function tearDownFS(): void {
+	}
+}
+
+class OC_Helper {
+	/**
+	 * @throws \OCP\Files\NotFoundException
+	 */
+	public static function getStorageInfo(string $path): array {
+	}
+}

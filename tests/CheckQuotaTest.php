@@ -335,7 +335,7 @@ class CheckQuotaTest extends \Test\TestCase {
 		];
 	}
 
-	#[DataProvider(methodName: 'dataGetRelativeQuotaUsage')]
+	#[DataProvider('dataGetRelativeQuotaUsage')]
 	public function testGetRelativeQuotaUsage(array $storageInfo, bool $ignoreFreeDiskSpace, float $expected): void {
 		$checkQuota = $this->getCheckQuota(['getStorageInfo']);
 
@@ -360,5 +360,16 @@ class CheckQuotaTest extends \Test\TestCase {
 			->willThrowException(new NotFoundException());
 
 		$this->assertSame(0.0, $checkQuota->getRelativeQuotaUsage('user'));
+	}
+
+	public function testShouldIssueWarningWithUnparsableLastWarning(): void {
+		$checkQuota = $this->getCheckQuota();
+
+		$this->appConfig->method('getAppValueInt')
+			->willReturnArgument(1);
+		$this->userConfig->method('getValueString')
+			->willReturn('not-a-date');
+
+		$this->assertTrue(self::invokePrivate($checkQuota, 'shouldIssueWarning', ['user', 'info']));
 	}
 }

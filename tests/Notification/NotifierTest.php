@@ -102,7 +102,7 @@ class NotifierTest extends \Test\TestCase {
 		];
 	}
 
-	#[DataProvider(methodName: 'dataPrepare')]
+	#[DataProvider('dataPrepare')]
 	public function testPrepare(float $quota, string $stringContains, string $image): void {
 		$this->checkQuota->expects($this->once())
 			->method('getRelativeQuotaUsage')
