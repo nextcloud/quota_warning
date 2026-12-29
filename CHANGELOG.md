@@ -5,6 +5,10 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 2.0.0 – Unreleased
+### Changed
+- Require Nextcloud 35 or 36
+
 ## 1.25.1 – 2026-12-29
 ### Added
 - Add a setting to also warn users when the free disk space of the server runs low

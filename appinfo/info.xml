@@ -27,7 +27,7 @@ It is also possible to have a link in the email and the notification for upsell 
 	<screenshot>https://raw.githubusercontent.com/nextcloud/quota_warning/main/docs/email.png</screenshot>
 	<screenshot>https://raw.githubusercontent.com/nextcloud/quota_warning/main/docs/admin-settings.png</screenshot>
 	<dependencies>
-		<nextcloud min-version="35" max-version="35" />
+		<nextcloud min-version="35" max-version="36" />
 	</dependencies>
 	<repair-steps>
 		<install>
