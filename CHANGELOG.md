@@ -13,6 +13,10 @@ All notable changes to this project will be documented in this file.
 ### Changed
 - Require Nextcloud 35 or 36
 
+### Fixed
+- Repeat the warning after the configured number of days
+  [#248](https://github.com/nextcloud/quota_warning/issues/248)
+
 ## 1.25.1 – 2026-12-29
 ### Added
 - Add a setting to also warn users when the free disk space of the server runs low

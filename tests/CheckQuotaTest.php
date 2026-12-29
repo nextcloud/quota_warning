@@ -175,6 +175,34 @@ class CheckQuotaTest extends \Test\TestCase {
 		$checkQuota->check('user');
 	}
 
+	public function testCheckKeepsLastWarningDateWhenNotWarningAgain(): void {
+		$checkQuota = $this->getCheckQuota();
+
+		$this->userManager->expects($this->once())
+			->method('userExists')
+			->with('user')
+			->willReturn(true);
+
+		$checkQuota->expects($this->once())
+			->method('getRelativeQuotaUsage')
+			->with('user')
+			->willReturn(97.0);
+
+		$this->appConfig->expects($this->any())
+			->method('getAppValueInt')
+			->willReturnArgument(1);
+		$this->userConfig->expects($this->any())
+			->method('getValueString')
+			->willReturn((new \DateTime('-1 day'))->format(\DateTimeInterface::ATOM));
+
+		$this->notificationManager->expects($this->never())
+			->method('notify');
+		$this->userConfig->expects($this->never())
+			->method('setValueString');
+
+		$checkQuota->check('user');
+	}
+
 	public function testCheckSendsNoEmailToDisabledUser(): void {
 		$checkQuota = $this->getCheckQuota();
 

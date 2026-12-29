@@ -56,16 +56,16 @@ class CheckQuota {
 				if ($this->appConfig->getAppValueBool('alert_email')) {
 					$this->sendEmail($userId, $usage);
 				}
+				$this->updateLastWarning($userId, 'alert');
 			}
-			$this->updateLastWarning($userId, 'alert');
 		} elseif ($usage > $this->appConfig->getAppValueInt('warning_percentage', 90)) {
 			if ($this->shouldIssueWarning($userId, 'warning')) {
 				$this->issueWarning($userId, $usage);
 				if ($this->appConfig->getAppValueBool('warning_email')) {
 					$this->sendEmail($userId, $usage);
 				}
+				$this->updateLastWarning($userId, 'warning');
 			}
-			$this->updateLastWarning($userId, 'warning');
 			$this->removeLastWarning($userId, 'alert');
 		} elseif ($usage > $this->appConfig->getAppValueInt('info_percentage', 85)) {
 			if ($this->shouldIssueWarning($userId, 'info')) {
@@ -73,8 +73,8 @@ class CheckQuota {
 				if ($this->appConfig->getAppValueBool('info_email')) {
 					$this->sendEmail($userId, $usage);
 				}
+				$this->updateLastWarning($userId, 'info');
 			}
-			$this->updateLastWarning($userId, 'info');
 			$this->removeLastWarning($userId, 'warning');
 		} else {
 			$this->removeWarning($userId);
