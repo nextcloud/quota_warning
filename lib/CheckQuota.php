@@ -160,6 +160,12 @@ class CheckQuota {
 		$emailTemplate->addHeader();
 		$emailTemplate->addHeading($l->t('Nearing your storage quota'), false);
 
+		$account = $user->getDisplayName();
+		if ($account !== $user->getUID()) {
+			$account .= ' (' . $user->getUID() . ')';
+		}
+		$emailTemplate->addBodyText($l->t('Account: %s', [$account]));
+
 		$link = $this->appConfig->getAppValueString('plan_management_url');
 
 		$help = $l->t('You are using more than %d%% of your storage quota. Try to free up some space by deleting old files you don\'t need anymore.', [$percentage]);

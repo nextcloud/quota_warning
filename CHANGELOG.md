@@ -6,6 +6,10 @@
 All notable changes to this project will be documented in this file.
 
 ## 2.0.0 – Unreleased
+### Added
+- Show the affected account in the email
+  [#283](https://github.com/nextcloud/quota_warning/issues/283)
+
 ### Changed
 - Require Nextcloud 35 or 36
 

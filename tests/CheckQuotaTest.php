@@ -238,6 +238,9 @@ class CheckQuotaTest extends \Test\TestCase {
 		$user->expects($this->any())
 			->method('getUID')
 			->willReturn('user');
+		$user->expects($this->any())
+			->method('getDisplayName')
+			->willReturn('User Name');
 
 		$this->userManager->expects($this->once())
 			->method('userExists')
@@ -283,6 +286,12 @@ class CheckQuotaTest extends \Test\TestCase {
 			->method('notify');
 
 		$emailTemplate = $this->createMock(IEMailTemplate::class);
+		$bodyTexts = [];
+		$emailTemplate->expects($this->exactly(2))
+			->method('addBodyText')
+			->willReturnCallback(static function (string $text) use (&$bodyTexts): void {
+				$bodyTexts[] = $text;
+			});
 		$this->mailer->expects($this->once())
 			->method('createEMailTemplate')
 			->willReturn($emailTemplate);
@@ -300,6 +309,8 @@ class CheckQuotaTest extends \Test\TestCase {
 			->with($message);
 
 		$checkQuota->check('user');
+
+		$this->assertSame('Account: User Name (user)', $bodyTexts[0]);
 	}
 
 	public static function dataGetRelativeQuotaUsage(): array {
