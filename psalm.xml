@@ -21,13 +21,15 @@
         <directory name="tests" />
 		<ignoreFiles>
 			<directory name="vendor" />
+			<directory name="vendor-bin" />
 			<file name="tests/bootstrap.php" />
 		</ignoreFiles>
 	</projectFiles>
 	<extraFiles>
-		<directory name="vendor" />
+		<directory name="vendor-bin/nextcloud-ocp" />
+		<directory name="vendor-bin/phpunit" />
 		<ignoreFiles>
-			<directory name="vendor/phpunit/php-code-coverage" />
+			<directory name="vendor-bin/phpunit/vendor/phpunit/php-code-coverage" />
 		</ignoreFiles>
 	</extraFiles>
     <issueHandlers>

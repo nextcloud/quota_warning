@@ -61,3 +61,4 @@ nbproject
 /tests/.phpunit.result.cache
 /tests/js/node_modules
 /vendor
+/vendor-bin/*/vendor
