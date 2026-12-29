@@ -14,6 +14,7 @@ use OCP\AppFramework\Services\IAppConfig;
 use OCP\BackgroundJob\IJobList;
 use OCP\Config\IUserConfig;
 use OCP\Files\FileInfo;
+use OCP\Files\ISetupManager;
 use OCP\Files\NotFoundException;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -32,6 +33,7 @@ class CheckQuota {
 		private readonly IJobList $jobList,
 		private readonly IManager $notificationManager,
 		private readonly IUserConfig $userConfig,
+		private readonly ISetupManager $setupManager,
 	) {
 	}
 
@@ -281,8 +283,13 @@ class CheckQuota {
 	 * @return array
 	 */
 	protected function getStorageInfo(string $userId): array {
-		\OC_Util::tearDownFS();
-		\OC_Util::setupFS($userId);
+		$user = $this->userManager->get($userId);
+		if (!$user instanceof IUser) {
+			throw new NotFoundException('User not found');
+		}
+
+		$this->setupManager->tearDown();
+		$this->setupManager->setupForUser($user);
 		return \OC_Helper::getStorageInfo('/');
 	}
 }

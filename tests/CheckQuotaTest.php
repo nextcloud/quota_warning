@@ -15,6 +15,7 @@ use OCP\AppFramework\Services\IAppConfig;
 use OCP\BackgroundJob\IJobList;
 use OCP\Config\IUserConfig;
 use OCP\Files\FileInfo;
+use OCP\Files\ISetupManager;
 use OCP\Files\NotFoundException;
 use OCP\IL10N;
 use OCP\IUser;
@@ -33,6 +34,7 @@ use Psr\Log\LoggerInterface;
 class CheckQuotaTest extends \Test\TestCase {
 	protected IAppConfig&MockObject $appConfig;
 	protected IUserConfig&MockObject $userConfig;
+	protected ISetupManager&MockObject $setupManager;
 	protected LoggerInterface&MockObject $logger;
 	protected IMailer&MockObject $mailer;
 	protected IFactory&MockObject $l10nFactory;
@@ -46,6 +48,7 @@ class CheckQuotaTest extends \Test\TestCase {
 
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->userConfig = $this->createMock(IUserConfig::class);
+		$this->setupManager = $this->createMock(ISetupManager::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->mailer = $this->createMock(IMailer::class);
 		$this->l10nFactory = $this->createMock(IFactory::class);
@@ -68,6 +71,7 @@ class CheckQuotaTest extends \Test\TestCase {
 				$this->jobList,
 				$this->notificationManager,
 				$this->userConfig,
+				$this->setupManager,
 			])
 			->onlyMethods($methods)
 			->getMock();
@@ -371,5 +375,18 @@ class CheckQuotaTest extends \Test\TestCase {
 			->willReturn('not-a-date');
 
 		$this->assertTrue(self::invokePrivate($checkQuota, 'shouldIssueWarning', ['user', 'info']));
+	}
+
+	public function testGetRelativeQuotaUsageOfUnknownUser(): void {
+		$checkQuota = $this->getCheckQuota([]);
+
+		$this->userManager->expects($this->once())
+			->method('get')
+			->with('user')
+			->willReturn(null);
+		$this->setupManager->expects($this->never())
+			->method('setupForUser');
+
+		$this->assertSame(0.0, $checkQuota->getRelativeQuotaUsage('user'));
 	}
 }
