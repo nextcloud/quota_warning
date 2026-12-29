@@ -15,3 +15,4 @@ b98678f4eb572e57fe3e06eee6196b0c sync-workflow-templates.yml
 abcb8206c3f6c5a9dc86cccf57846bfc update-nextcloud-ocp-approve-merge.yml
 557bf5277690e74e646bb70a789811f6 update-nextcloud-ocp-matrix.yml
 3e3f2e8c60b239e731d4ebe4508aca65 release-relay.yml
+b2c8f08ab0fb8ae3769f461a56689fc1 rector-apply.yml

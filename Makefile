@@ -42,6 +42,7 @@ appstore: clean
 	--exclude=/CONTRIBUTING.md \
 	--exclude=/issue_template.md \
 	--exclude=/README.md \
+	--exclude=/rector.php \
 	--exclude=/.gitattributes \
 	--exclude=/.gitignore \
 	--exclude=/.php-cs-fixer.cache \
