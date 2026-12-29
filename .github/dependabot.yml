@@ -16,6 +16,10 @@ updates:
     timezone: Europe/Paris
   cooldown:
     default-days: 10
+  commit-message:
+    prefix: "build"
+    include: "scope"
+  versioning-strategy: "increase"
   open-pull-requests-limit: 10
   labels:
   - 3. to review
