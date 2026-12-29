@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file.
   [#283](https://github.com/nextcloud/quota_warning/issues/283)
 - Add settings to notify the administrators or other groups when a user reaches a threshold
   [#87](https://github.com/nextcloud/quota_warning/issues/87)
+- Add a setting to treat large quotas as a smaller one, so accounts are notified based on their free space
+  [#267](https://github.com/nextcloud/quota_warning/issues/267)
 
 ### Changed
 - Require Nextcloud 35 or 36

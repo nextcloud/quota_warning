@@ -194,6 +194,32 @@ class NotifierTest extends \Test\TestCase {
 		$this->assertSame($notification, $this->notifier->prepare($notification, 'en'));
 	}
 
+	public function testPrepareAdminUsesLevelForIcon(): void {
+		$this->appConfig->method('getAppValueInt')
+			->willReturnArgument(1);
+		$this->userManager->method('getDisplayName')
+			->willReturn('User Name');
+
+		$notification = $this->createMock(INotification::class);
+		$notification->method('getApp')->willReturn(Application::APP_ID);
+		$notification->method('getSubject')->willReturn('admin');
+		$notification->method('getObjectId')->willReturn('user');
+		$notification->method('getSubjectParameters')->willReturn(['usage' => 99.4, 'level' => 86.0]);
+		$notification->expects($this->once())
+			->method('setRichSubject')
+			->with($this->stringContains(' 99% '))
+			->willReturnSelf();
+
+		$this->urlGenerator->expects($this->once())
+			->method('imagePath')
+			->with(Application::APP_ID, 'app-dark.svg')
+			->willReturn('icon-url');
+		$this->urlGenerator->method('getAbsoluteURL')
+			->willReturn('absolute-icon-url');
+
+		$this->notifier->prepare($notification, 'en');
+	}
+
 	public function testPrepareAdminForDeletedUser(): void {
 		$this->userManager->expects($this->once())
 			->method('getDisplayName')

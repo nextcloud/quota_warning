@@ -53,39 +53,12 @@ class CheckQuota {
 		$usage = $this->getRelativeQuotaUsage($userId);
 
 		if ($usage > $this->appConfig->getAppValueInt('alert_percentage', 95)) {
-			if ($this->shouldIssueWarning($userId, 'alert')) {
-				$this->issueWarning($userId, $usage);
-				if ($this->appConfig->getAppValueBool('alert_email')) {
-					$this->sendEmail($userId, $usage);
-				}
-				if ($this->appConfig->getAppValueBool('alert_admin')) {
-					$this->notifyAdmins($userId, $usage);
-				}
-				$this->updateLastWarning($userId, 'alert');
-			}
+			$this->warn($userId, 'alert', $usage);
 		} elseif ($usage > $this->appConfig->getAppValueInt('warning_percentage', 90)) {
-			if ($this->shouldIssueWarning($userId, 'warning')) {
-				$this->issueWarning($userId, $usage);
-				if ($this->appConfig->getAppValueBool('warning_email')) {
-					$this->sendEmail($userId, $usage);
-				}
-				if ($this->appConfig->getAppValueBool('warning_admin')) {
-					$this->notifyAdmins($userId, $usage);
-				}
-				$this->updateLastWarning($userId, 'warning');
-			}
+			$this->warn($userId, 'warning', $usage);
 			$this->removeLastWarning($userId, 'alert');
 		} elseif ($usage > $this->appConfig->getAppValueInt('info_percentage', 85)) {
-			if ($this->shouldIssueWarning($userId, 'info')) {
-				$this->issueWarning($userId, $usage);
-				if ($this->appConfig->getAppValueBool('info_email')) {
-					$this->sendEmail($userId, $usage);
-				}
-				if ($this->appConfig->getAppValueBool('info_admin')) {
-					$this->notifyAdmins($userId, $usage);
-				}
-				$this->updateLastWarning($userId, 'info');
-			}
+			$this->warn($userId, 'info', $usage);
 			$this->removeLastWarning($userId, 'warning');
 		} else {
 			$this->removeWarning($userId);
@@ -94,10 +67,37 @@ class CheckQuota {
 	}
 
 	/**
+	 * Issues the notifications and the email of the given level, unless the user was warned recently
+	 *
+	 * @param float $usage Usage the level is based on, see getRelativeQuotaUsage()
+	 */
+	protected function warn(string $userId, string $level, float $usage): void {
+		if (!$this->shouldIssueWarning($userId, $level)) {
+			return;
+		}
+
+		// The messages show the usage of the full quota
+		$actualUsage = $this->appConfig->getAppValueInt('quota_cap') > 0
+			? $this->getRelativeQuotaUsage($userId, false)
+			: $usage;
+
+		$this->issueWarning($userId, $actualUsage);
+		if ($this->appConfig->getAppValueBool($level . '_email')) {
+			$this->sendEmail($userId, $actualUsage);
+		}
+		if ($this->appConfig->getAppValueBool($level . '_admin')) {
+			$this->notifyAdmins($userId, $actualUsage, $usage);
+		}
+		$this->updateLastWarning($userId, $level);
+	}
+
+	/**
 	 * @param string $userId
+	 * @param bool $applyCap Whether quotas larger than the configured cap are treated as being
+	 *                       of the size of the cap, so the same amount of free space results in a lower usage
 	 * @return float
 	 */
-	public function getRelativeQuotaUsage(string $userId): float {
+	public function getRelativeQuotaUsage(string $userId, bool $applyCap = true): float {
 		try {
 			$storage = $this->getStorageInfo($userId);
 		} catch (NotFoundException) {
@@ -109,7 +109,15 @@ class CheckQuota {
 			return 0.0;
 		}
 
-		if (!$this->appConfig->getAppValueBool('ignore_free_disk_space', true)) {
+		$ignoreFreeDiskSpace = $this->appConfig->getAppValueBool('ignore_free_disk_space', true);
+
+		$cap = $applyCap ? $this->appConfig->getAppValueInt('quota_cap') * 1024 ** 3 : 0;
+		if ($cap > 0 && $storage['quota'] > $cap) {
+			$free = $ignoreFreeDiskSpace ? $storage['quota'] - $storage['used'] : $storage['free'];
+			return max(0.0, round((1 - $free / $cap) * 10000) / 100.0);
+		}
+
+		if (!$ignoreFreeDiskSpace) {
 			// Relative usage is capped by the free disk space
 			return $storage['relative'];
 		}
@@ -144,15 +152,16 @@ class CheckQuota {
 	 *
 	 * @param string $userId
 	 * @param float $percentage
+	 * @param float $level Usage the notification level is based on
 	 */
-	protected function notifyAdmins(string $userId, float $percentage): void {
+	protected function notifyAdmins(string $userId, float $percentage, float $level): void {
 		$notification = $this->notificationManager->createNotification();
 
 		try {
 			$notification->setApp(Application::APP_ID)
 				->setObject('quota', $userId)
 				->setDateTime(new \DateTime())
-				->setSubject('admin', ['usage' => $percentage]);
+				->setSubject('admin', ['usage' => $percentage, 'level' => $level]);
 
 			$notified = [$userId => true];
 			foreach ($this->appConfig->getAppValueArray('admin_groups', ['admin']) as $gid) {
