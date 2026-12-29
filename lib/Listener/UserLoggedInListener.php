@@ -21,7 +21,7 @@ use Override;
  */
 class UserLoggedInListener implements IEventListener {
 	public function __construct(
-		private IJobList $jobList,
+		private readonly IJobList $jobList,
 	) {
 	}
 

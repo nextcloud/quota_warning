@@ -12,9 +12,9 @@ use OCA\QuotaWarning\AppInfo\Application;
 use OCA\QuotaWarning\Job\User;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\BackgroundJob\IJobList;
+use OCP\Config\IUserConfig;
 use OCP\Files\FileInfo;
 use OCP\Files\NotFoundException;
-use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
@@ -25,13 +25,13 @@ use Psr\Log\LoggerInterface;
 class CheckQuota {
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly IConfig $config,
 		private readonly LoggerInterface $logger,
 		private readonly IMailer $mailer,
 		private readonly IFactory $l10nFactory,
 		private readonly IUserManager $userManager,
 		private readonly IJobList $jobList,
 		private readonly IManager $notificationManager,
+		private readonly IUserConfig $userConfig,
 	) {
 	}
 
@@ -148,7 +148,7 @@ class CheckQuota {
 			return;
 		}
 
-		$lang = $this->config->getUserValue($userId, 'core', 'lang');
+		$lang = $this->userConfig->getValueString($userId, 'core', 'lang');
 		$l = $this->l10nFactory->get('quota_warning', $lang);
 		$emailTemplate = $this->mailer->createEMailTemplate('quota_warning.Notification', [
 			'quota' => $percentage,
@@ -216,7 +216,7 @@ class CheckQuota {
 	 * @return bool
 	 */
 	protected function shouldIssueWarning(string $userId, string $level): bool {
-		$lastWarning = $this->config->getUserValue($userId, Application::APP_ID, 'warning-' . $level, '');
+		$lastWarning = $this->userConfig->getValueString($userId, Application::APP_ID, 'warning-' . $level, '');
 		if ($lastWarning === '') {
 			return true;
 		}
@@ -244,13 +244,13 @@ class CheckQuota {
 		$dateTimeString = $now->format(\DateTimeInterface::ATOM);
 		switch ($level) {
 			case 'alert':
-				$this->config->setUserValue($userId, Application::APP_ID, 'warning-alert', $dateTimeString);
+				$this->userConfig->setValueString($userId, Application::APP_ID, 'warning-alert', $dateTimeString);
 				// no break
 			case 'warning':
-				$this->config->setUserValue($userId, Application::APP_ID, 'warning-warning', $dateTimeString);
+				$this->userConfig->setValueString($userId, Application::APP_ID, 'warning-warning', $dateTimeString);
 				// no break
 			case 'info':
-				$this->config->setUserValue($userId, Application::APP_ID, 'warning-info', $dateTimeString);
+				$this->userConfig->setValueString($userId, Application::APP_ID, 'warning-info', $dateTimeString);
 		}
 	}
 
@@ -263,13 +263,13 @@ class CheckQuota {
 	protected function removeLastWarning(string $userId, string $level): void {
 		switch ($level) {
 			case 'info':
-				$this->config->deleteUserValue($userId, Application::APP_ID, 'warning-info');
+				$this->userConfig->deleteUserConfig($userId, Application::APP_ID, 'warning-info');
 				// no break
 			case 'warning':
-				$this->config->deleteUserValue($userId, Application::APP_ID, 'warning-warning');
+				$this->userConfig->deleteUserConfig($userId, Application::APP_ID, 'warning-warning');
 				// no break
 			case 'alert':
-				$this->config->deleteUserValue($userId, Application::APP_ID, 'warning-alert');
+				$this->userConfig->deleteUserConfig($userId, Application::APP_ID, 'warning-alert');
 		}
 	}
 
