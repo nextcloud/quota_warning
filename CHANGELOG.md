@@ -5,6 +5,17 @@
 # Changelog
 All notable changes to this project will be documented in this file.
 
+## 1.25.1 – 2026-12-29
+### Added
+- Add a setting to also warn users when the free disk space of the server runs low
+  [#290](https://github.com/nextcloud/quota_warning/pull/290)
+
+### Fixed
+- Compare the usage against the configured quota instead of the free disk space
+  [#290](https://github.com/nextcloud/quota_warning/pull/290)
+- Fix a warning caused by empty titles in the admin settings
+  [#290](https://github.com/nextcloud/quota_warning/pull/290)
+
 ## 1.25.0 – 2026-09-29
 ### Changed
 - Nextcloud 35 compatibility
