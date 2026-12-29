@@ -16,6 +16,7 @@ use OCP\Config\IUserConfig;
 use OCP\Files\FileInfo;
 use OCP\Files\ISetupManager;
 use OCP\Files\NotFoundException;
+use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
@@ -34,6 +35,7 @@ class CheckQuota {
 		private readonly IManager $notificationManager,
 		private readonly IUserConfig $userConfig,
 		private readonly ISetupManager $setupManager,
+		private readonly IGroupManager $groupManager,
 	) {
 	}
 
@@ -56,6 +58,9 @@ class CheckQuota {
 				if ($this->appConfig->getAppValueBool('alert_email')) {
 					$this->sendEmail($userId, $usage);
 				}
+				if ($this->appConfig->getAppValueBool('alert_admin')) {
+					$this->notifyAdmins($userId, $usage);
+				}
 				$this->updateLastWarning($userId, 'alert');
 			}
 		} elseif ($usage > $this->appConfig->getAppValueInt('warning_percentage', 90)) {
@@ -63,6 +68,9 @@ class CheckQuota {
 				$this->issueWarning($userId, $usage);
 				if ($this->appConfig->getAppValueBool('warning_email')) {
 					$this->sendEmail($userId, $usage);
+				}
+				if ($this->appConfig->getAppValueBool('warning_admin')) {
+					$this->notifyAdmins($userId, $usage);
 				}
 				$this->updateLastWarning($userId, 'warning');
 			}
@@ -72,6 +80,9 @@ class CheckQuota {
 				$this->issueWarning($userId, $usage);
 				if ($this->appConfig->getAppValueBool('info_email')) {
 					$this->sendEmail($userId, $usage);
+				}
+				if ($this->appConfig->getAppValueBool('info_admin')) {
+					$this->notifyAdmins($userId, $usage);
 				}
 				$this->updateLastWarning($userId, 'info');
 			}
@@ -123,6 +134,37 @@ class CheckQuota {
 				->setDateTime(new \DateTime())
 				->setSubject(Application::APP_ID, ['usage' => $percentage]);
 			$this->notificationManager->notify($notification);
+		} catch (\InvalidArgumentException $e) {
+			$this->logger->critical($e->getMessage(), ['app' => Application::APP_ID, 'exception' => $e]);
+		}
+	}
+
+	/**
+	 * Notifies the members of the configured groups about the quota usage of the user
+	 *
+	 * @param string $userId
+	 * @param float $percentage
+	 */
+	protected function notifyAdmins(string $userId, float $percentage): void {
+		$notification = $this->notificationManager->createNotification();
+
+		try {
+			$notification->setApp(Application::APP_ID)
+				->setObject('quota', $userId)
+				->setDateTime(new \DateTime())
+				->setSubject('admin', ['usage' => $percentage]);
+
+			$notified = [$userId => true];
+			foreach ($this->appConfig->getAppValueArray('admin_groups', ['admin']) as $gid) {
+				foreach ($this->groupManager->get($gid)?->getUsers() ?? [] as $admin) {
+					if (isset($notified[$admin->getUID()])) {
+						continue;
+					}
+					$notified[$admin->getUID()] = true;
+					$notification->setUser($admin->getUID());
+					$this->notificationManager->notify($notification);
+				}
+			}
 		} catch (\InvalidArgumentException $e) {
 			$this->logger->critical($e->getMessage(), ['app' => Application::APP_ID, 'exception' => $e]);
 		}
@@ -199,7 +241,7 @@ class CheckQuota {
 	}
 
 	/**
-	 * Removes any existing warning
+	 * Removes any existing warning of the user and of the notified groups
 	 *
 	 * @param string $userId
 	 */
@@ -208,8 +250,7 @@ class CheckQuota {
 
 		try {
 			$notification->setApp(Application::APP_ID)
-				->setObject('quota', $userId)
-				->setUser($userId);
+				->setObject('quota', $userId);
 			$this->notificationManager->markProcessed($notification);
 		} catch (\InvalidArgumentException $e) {
 			$this->logger->critical($e->getMessage(), ['app' => Application::APP_ID, 'exception' => $e]);
