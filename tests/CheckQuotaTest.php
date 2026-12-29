@@ -17,6 +17,8 @@ use OCP\Config\IUserConfig;
 use OCP\Files\FileInfo;
 use OCP\Files\ISetupManager;
 use OCP\Files\NotFoundException;
+use OCP\IGroup;
+use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -41,6 +43,7 @@ class CheckQuotaTest extends \Test\TestCase {
 	protected IUserManager&MockObject $userManager;
 	protected IJobList&MockObject $jobList;
 	protected IManager&MockObject $notificationManager;
+	protected IGroupManager&MockObject $groupManager;
 
 	#[Override]
 	protected function setUp(): void {
@@ -55,6 +58,7 @@ class CheckQuotaTest extends \Test\TestCase {
 		$this->userManager = $this->createMock(IUserManager::class);
 		$this->jobList = $this->createMock(IJobList::class);
 		$this->notificationManager = $this->createMock(IManager::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
 	}
 
 	/**
@@ -72,6 +76,7 @@ class CheckQuotaTest extends \Test\TestCase {
 				$this->notificationManager,
 				$this->userConfig,
 				$this->setupManager,
+				$this->groupManager,
 			])
 			->onlyMethods($methods)
 			->getMock();
@@ -203,6 +208,72 @@ class CheckQuotaTest extends \Test\TestCase {
 		$checkQuota->check('user');
 	}
 
+	public function testCheckNotifiesGroups(): void {
+		$checkQuota = $this->getCheckQuota();
+
+		$this->userManager->method('userExists')
+			->willReturn(true);
+		$checkQuota->method('getRelativeQuotaUsage')
+			->willReturn(97.0);
+
+		$this->appConfig->method('getAppValueInt')
+			->willReturnArgument(1);
+		$this->appConfig->method('getAppValueBool')
+			->willReturnMap([
+				['alert_email', false, false],
+				['alert_admin', false, true],
+			]);
+		$this->userConfig->method('getValueString')
+			->willReturn('');
+
+		$this->appConfig->method('getAppValueArray')
+			->with('admin_groups', ['admin'])
+			->willReturn(['admin', 'support', 'deleted-group']);
+
+		// The affected user only gets their own warning,
+		// members of multiple groups are only notified once
+		$groups = [];
+		foreach (['admin' => ['admin1', 'user'], 'support' => ['admin1', 'support1']] as $gid => $uids) {
+			$members = [];
+			foreach ($uids as $uid) {
+				$member = $this->createMock(IUser::class);
+				$member->method('getUID')->willReturn($uid);
+				$members[] = $member;
+			}
+			$group = $this->createMock(IGroup::class);
+			$group->method('getUsers')->willReturn($members);
+			$groups[] = [$gid, $group];
+		}
+		$groups[] = ['deleted-group', null];
+		$this->groupManager->method('get')
+			->willReturnMap($groups);
+
+		$adminNotification = $this->getNotificationMock();
+		$adminNotification->expects($this->once())
+			->method('setSubject')
+			->with('admin', ['usage' => 97.0]);
+		$notified = [];
+		$adminNotification->method('setUser')
+			->willReturnCallback(static function (string $uid) use (&$notified, $adminNotification) {
+				$notified[] = $uid;
+				return $adminNotification;
+			});
+
+		$this->notificationManager->expects($this->exactly(3))
+			->method('createNotification')
+			->willReturnOnConsecutiveCalls(
+				$this->getNotificationMock(),
+				$this->getNotificationMock(),
+				$adminNotification,
+			);
+		$this->notificationManager->expects($this->exactly(3))
+			->method('notify');
+
+		$checkQuota->check('user');
+
+		$this->assertSame(['admin1', 'support1'], $notified);
+	}
+
 	public function testCheckSendsNoEmailToDisabledUser(): void {
 		$checkQuota = $this->getCheckQuota();
 
@@ -232,7 +303,7 @@ class CheckQuotaTest extends \Test\TestCase {
 			->willReturnArgument(1);
 		$this->appConfig->expects($this->any())
 			->method('getAppValueBool')
-			->willReturn(true);
+			->willReturnCallback(static fn (string $key): bool => $key === 'alert_email');
 		$this->userConfig->expects($this->any())
 			->method('getValueString')
 			->willReturn('');
@@ -289,7 +360,7 @@ class CheckQuotaTest extends \Test\TestCase {
 			->willReturnArgument(1);
 		$this->appConfig->expects($this->any())
 			->method('getAppValueBool')
-			->willReturn(true);
+			->willReturnCallback(static fn (string $key): bool => $key === 'alert_email');
 		$this->appConfig->expects($this->any())
 			->method('getAppValueString')
 			->willReturn('');

@@ -9,6 +9,8 @@ declare(strict_types=1);
 namespace OCA\QuotaWarning;
 
 use OCP\AppFramework\Services\IAppConfig;
+use OCP\IGroup;
+use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\Settings\DeclarativeSettingsTypes;
@@ -18,6 +20,7 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly IL10N $l,
+		private readonly IGroupManager $groupManager,
 	) {
 	}
 
@@ -44,6 +47,12 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 					'default' => false,
 				],
 				[
+					'id' => 'info_admin',
+					'title' => $this->l->t('Notify user support groups'),
+					'type' => DeclarativeSettingsTypes::CHECKBOX,
+					'default' => false,
+				],
+				[
 					'id' => 'warning_percentage',
 					'title' => $this->l->t('Second notification'),
 					'type' => DeclarativeSettingsTypes::NUMBER,
@@ -52,6 +61,12 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 				[
 					'id' => 'warning_email',
 					'title' => $this->l->t('Send an email'),
+					'type' => DeclarativeSettingsTypes::CHECKBOX,
+					'default' => false,
+				],
+				[
+					'id' => 'warning_admin',
+					'title' => $this->l->t('Notify user support groups'),
 					'type' => DeclarativeSettingsTypes::CHECKBOX,
 					'default' => false,
 				],
@@ -68,6 +83,12 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 					'default' => false,
 				],
 				[
+					'id' => 'alert_admin',
+					'title' => $this->l->t('Notify user support groups'),
+					'type' => DeclarativeSettingsTypes::CHECKBOX,
+					'default' => false,
+				],
+				[
 					'id' => 'repeat_warning',
 					'title' => $this->l->t('Resend notifications after … days'),
 					'description' => $this->l->t('Set to 0 if the user should only receive one notification.'),
@@ -80,6 +101,14 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 					'description' => $this->l->t('When disabled, users are also warned when the free disk space of the server runs low.'),
 					'type' => DeclarativeSettingsTypes::CHECKBOX,
 					'default' => true,
+				],
+				[
+					'id' => 'admin_groups',
+					'title' => $this->l->t('User support groups'),
+					'type' => DeclarativeSettingsTypes::MULTI_SELECT,
+					// ponytail: lists all group ids without search, needs a real group picker in the declarative settings for huge directories
+					'options' => array_map(static fn (IGroup $group): string => $group->getGID(), $this->groupManager->search('')),
+					'default' => ['admin'],
 				],
 				[
 					'id' => 'plan_management_url',
@@ -110,11 +139,17 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 			'info_email',
 			'warning_email',
 			'alert_email',
+			'info_admin',
+			'warning_admin',
+			'alert_admin',
 		], true)) {
 			return $this->appConfig->getAppValueBool($fieldId);
 		}
 		if ($fieldId === 'ignore_free_disk_space') {
 			return $this->appConfig->getAppValueBool($fieldId, true);
+		}
+		if ($fieldId === 'admin_groups') {
+			return json_encode($this->appConfig->getAppValueArray($fieldId, ['admin']));
 		}
 		if ($fieldId === 'plan_management_url') {
 			return $this->appConfig->getAppValueString($fieldId);
@@ -137,9 +172,18 @@ class SettingsForm implements IDeclarativeSettingsFormWithHandlers {
 			'info_email',
 			'warning_email',
 			'alert_email',
+			'info_admin',
+			'warning_admin',
+			'alert_admin',
 			'ignore_free_disk_space',
 		], true)) {
 			$this->appConfig->setAppValueBool($fieldId, (bool)$value);
+		} elseif ($fieldId === 'admin_groups') {
+			$groups = is_string($value) ? json_decode($value, true) : $value;
+			$this->appConfig->setAppValueArray($fieldId, array_values(array_filter(
+				is_array($groups) ? $groups : [],
+				fn (mixed $gid): bool => is_string($gid) && $this->groupManager->groupExists($gid),
+			)));
 		} elseif ($fieldId === 'plan_management_url') {
 			$this->appConfig->setAppValueString($fieldId, (string)$value);
 		}

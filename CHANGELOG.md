@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
 ### Added
 - Show the affected account in the email
   [#283](https://github.com/nextcloud/quota_warning/issues/283)
+- Add settings to notify the administrators or other groups when a user reaches a threshold
+  [#87](https://github.com/nextcloud/quota_warning/issues/87)
 
 ### Changed
 - Require Nextcloud 35 or 36

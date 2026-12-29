@@ -14,6 +14,7 @@ use OCA\QuotaWarning\Notification\Notifier;
 use OCP\AppFramework\Services\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
 use Override;
@@ -27,6 +28,7 @@ class NotifierTest extends \Test\TestCase {
 	protected IAppConfig&MockObject $appConfig;
 	protected IURLGenerator&MockObject $urlGenerator;
 	protected IL10N&MockObject $l;
+	protected IUserManager&MockObject $userManager;
 
 	#[Override]
 	protected function setUp(): void {
@@ -35,6 +37,7 @@ class NotifierTest extends \Test\TestCase {
 		$this->checkQuota = $this->createMock(CheckQuota::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->urlGenerator = $this->createMock(IURLGenerator::class);
+		$this->userManager = $this->createMock(IUserManager::class);
 		$this->l = $this->createMock(IL10N::class);
 		$this->l->expects($this->any())
 			->method('t')
@@ -50,7 +53,8 @@ class NotifierTest extends \Test\TestCase {
 			$this->checkQuota,
 			$this->appConfig,
 			$this->factory,
-			$this->urlGenerator
+			$this->urlGenerator,
+			$this->userManager,
 		);
 	}
 
@@ -148,5 +152,62 @@ class NotifierTest extends \Test\TestCase {
 		$return = $this->notifier->prepare($notification, 'en');
 
 		$this->assertEquals($notification, $return);
+	}
+
+	public function testPrepareAdmin(): void {
+		// The usage of the administrator receiving the notification is irrelevant
+		$this->checkQuota->expects($this->never())
+			->method('getRelativeQuotaUsage');
+
+		$this->appConfig->method('getAppValueInt')
+			->willReturnArgument(1);
+		$this->userManager->expects($this->once())
+			->method('getDisplayName')
+			->with('user')
+			->willReturn('User Name');
+
+		$notification = $this->createMock(INotification::class);
+		$notification->method('getApp')->willReturn(Application::APP_ID);
+		$notification->method('getSubject')->willReturn('admin');
+		$notification->method('getUser')->willReturn('admin');
+		$notification->method('getObjectId')->willReturn('user');
+		$notification->method('getSubjectParameters')->willReturn(['usage' => 96.4]);
+		$notification->expects($this->once())
+			->method('setRichSubject')
+			->with(
+				'{user} is using more than 96% of their storage quota',
+				['user' => ['type' => 'user', 'id' => 'user', 'name' => 'User Name']],
+			)
+			->willReturnSelf();
+
+		$this->urlGenerator->expects($this->once())
+			->method('imagePath')
+			->with(Application::APP_ID, 'app-alert.svg')
+			->willReturn('icon-url');
+		$this->urlGenerator->method('getAbsoluteURL')
+			->willReturn('absolute-icon-url');
+		$notification->expects($this->once())
+			->method('setIcon')
+			->with('absolute-icon-url')
+			->willReturnSelf();
+
+		$this->assertSame($notification, $this->notifier->prepare($notification, 'en'));
+	}
+
+	public function testPrepareAdminForDeletedUser(): void {
+		$this->userManager->expects($this->once())
+			->method('getDisplayName')
+			->with('deleted')
+			->willReturn(null);
+
+		$notification = $this->createMock(INotification::class);
+		$notification->method('getApp')->willReturn(Application::APP_ID);
+		$notification->method('getSubject')->willReturn('admin');
+		$notification->method('getObjectId')->willReturn('deleted');
+		$notification->expects($this->never())
+			->method('setRichSubject');
+
+		$this->expectException(\OCP\Notification\AlreadyProcessedException::class);
+		$this->notifier->prepare($notification, 'en');
 	}
 }
